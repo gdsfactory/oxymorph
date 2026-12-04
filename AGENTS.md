@@ -20,21 +20,21 @@ oxymorph is decision-driven and spec-driven. Follow this flow on every task.
 
 ## What this project is
 
-A Rust port of the vendored Python `morphnet` library: bidirectional
-SPICE-family / Verilog-AMS netlist parsing through a shared Protocol Buffers IR.
-`vendor/morphnet` is a **read-only reference** — never edit it, never patch it.
+Bidirectional SPICE-family / Verilog-AMS netlist parsing through a shared
+Protocol Buffers IR. It began as a Rust port of [morphnet](https://github.com/das-dias/morphnet) and is now
+independent of it ([`decisions/0013`](decisions/0013-independent-of-morphnet.md)):
+nothing here imports, vendors or fetches morphnet.
 
-## Upstream is the oracle, including its bugs
+## The corpus is the contract
 
-- Parity with the vendored Python is the acceptance criterion. See
-  [`specs/parity.md`](specs/parity.md) and
-  [`decisions/0004`](decisions/0004-parity-policy.md).
-- **Do not fix upstream bugs.** Log them in `specs/parity.md` §R4 and reproduce
-  the buggy behaviour. A fix is a deliberate divergence and needs an ADR first
-  ([`decisions/0011`](decisions/0011-extend-beyond-upstream-morphnet.md) covers
-  fixes ported from kfnetlist, via `tests/corpus/overrides.json`).
-- Code that intentionally deviates carries `// parity: <id>` resolving to an R4
-  row.
+- The committed corpus (`tests/corpus/`, the kfnetlist fixtures, `TRANSFORMS` in
+  `tests/parity.rs`) and `specs/` are the acceptance criterion. See
+  [`specs/parity.md`](specs/parity.md).
+- **Changing an expected output is deliberate.** Do it in the same commit as a
+  transform or an entry in `tests/corpus/overrides.json`, with a `diverged` row in
+  `specs/parity.md` §R4. Never edit a corpus expectation to make a test pass.
+- Code that intentionally deviates from the corpus carries `// parity: <id>`
+  resolving to an R4 row.
 
 ## Hard invariants
 
@@ -50,17 +50,15 @@ SPICE-family / Verilog-AMS netlist parsing through a shared Protocol Buffers IR.
 - **The protobuf schema is Rust, in `crates/oxymorph-schema/src/proto.rs`**
   ([`decisions/0006`](decisions/0006-ir-representation.md)): hand-written
   encode/decode, no `.proto` compiled, no `prost` or `protoc`. Field numbers are
-  upstream's plus kfnetlist's, unchanged. `vendor/morphnet/protos/` stay the
-  reference for the original corpus (whose oracle bytes must still decode
-  message-equal).
+  upstream morphnet's plus kfnetlist's, frozen: the corpus's oracle bytes must
+  still decode message-equal.
 - **Grammars are verbatim `.lark` files from kfnetlist `f020af6`** (upstream
   morphnet's until the port reaches it), embedded via `include_lark!`
   ([`decisions/0002`](decisions/0002-parser-engine.md)). Do not translate them to
   another parser DSL, and do not edit them to make a test pass.
 - **The parser is behind our own trait.** Generated tree/error types must not
   leak past `oxymorph-netlist`; map `String` errors to our structured error type.
-- **Core tests need no Python.** The golden corpus is committed; the
-  differential harness is a separate, non-blocking job.
+- **Core tests need no Python.** The golden corpus is committed and frozen.
 - **The bindings hold no netlist logic.** `oxymorph-python` is the Python package
   `oxymorph`: a graph of mutable `#[pyclass]` objects that mirrors the IR and is
   converted to it in `convert.rs`

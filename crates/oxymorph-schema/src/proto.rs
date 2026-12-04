@@ -4,7 +4,7 @@
 //! This file is the schema. Like the IR, it is hand-written (`decisions/0006`): no
 //! `.proto` is compiled and nothing is generated. Each message's `encode`/`decode`
 //! pair names its field numbers, which are upstream morphnet's
-//! (`vendor/morphnet/protos/`) plus the fields kfnetlist added (`decisions/0011`).
+//! (frozen, `decisions/0013`) plus the fields kfnetlist added (`decisions/0011`).
 //! Wire names that differ from the IR's are noted where they occur (`ports` are
 //! `terminals`, `port_name` is `terminal_name`).
 //!

@@ -1,12 +1,12 @@
 # Equivalence
 
-oxymorph is a port of upstream [morphnet](https://github.com/das-dias/morphnet), not a re-imagination of it. Equivalence is **verified**, not asserted: upstream Python is the oracle, its verdict is captured into a committed corpus, and every claim below is produced by running both implementations and comparing.
+oxymorph began as a port of upstream [morphnet](https://github.com/das-dias/morphnet), and equivalence was **verified**, not asserted: upstream Python was the oracle and its verdict was captured into a committed corpus. oxymorph is now independent of morphnet (`decisions/0013`). The corpus is frozen and still replayed on every test run. The examples below are a snapshot from when both implementations were compared.
 
 ## How it is proven
 
-1. **Oracle corpus.** `tools/extract_oracle.py` harvests every committed netlist and every inline netlist in upstream's test suite, runs the upstream Python as the oracle, and writes the expected IR (JSON) and writer output to `tests/corpus/cases.json`.
+1. **Oracle corpus.** A one-time extraction harvested every committed netlist and every inline netlist in upstream's test suite, ran the upstream Python as the oracle, and wrote the expected IR (JSON) and writer output to `tests/corpus/cases.json`.
 2. **Offline test.** `crates/oxymorph-netlist/tests/parity.rs` replays the corpus against the Rust implementation with no Python toolchain. It currently checks **357 parse cases** and **2142 writer outputs**, all identical. It also proves the **protobuf interchange**: decoding upstream's `to_proto_bytes()` reproduces our IR for **357 cases**.
-3. **Binding check.** The Python binding (`oxymorph`) is compared against upstream `morphnet` live for the same corpus across all six parsers and writers.
+3. **Binding check.** At the time of the snapshot, the Python binding (`oxymorph`) was compared against upstream `morphnet` live for the same corpus across all six parsers and writers.
 
 ## Examples
 

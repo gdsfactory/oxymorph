@@ -69,8 +69,8 @@ is written, and fails only where a reader's own limit is reached.
 Implemented (`decisions/0010`). Like the IR (`decisions/0006`), the wire schema is
 hand-written Rust: `crates/oxymorph-schema/src/proto.rs` encodes each IR type to the
 wire format and decodes it back, naming every field number. No `.proto` is compiled
-and the crate has no protobuf dependency. The field numbers are upstream's
-(`vendor/morphnet/protos/`, the reference for the original corpus) plus the fields
+and the crate has no protobuf dependency. The field numbers are upstream morphnet's
+(frozen; the original corpus's oracle bytes still decode with them) plus the fields
 kfnetlist added (`decisions/0011`). Wire names that differ from the IR's are mapped
 there (`ports` are `terminals`, `port_name` is `terminal_name`), as are the
 `ParameterValue` and `Expression` oneofs and the enums.

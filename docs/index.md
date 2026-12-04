@@ -1,15 +1,15 @@
 # oxymorph
 
-**oxymorph** is a Rust port of the
-[morphnet](https://github.com/das-dias/morphnet) netlist parser. It
+**oxymorph** is a Rust netlist parser that began as a port of
+[morphnet](https://github.com/das-dias/morphnet). It
 bidirectionally parses SPICE-family and Verilog-AMS netlists through a shared
 intermediate representation, and ships as:
 
 - a pure-Rust workspace (`oxymorph-schema`, `oxymorph-netlist`, `oxymorph`), and
 - a thin [PyO3](https://pyo3.rs) binding exposed as the Python module `oxymorph`.
 
-The port tracks upstream morphnet and is verified **bug-for-bug equivalent**
-against it on a committed oracle corpus — see [Equivalence](equivalence.md).
+It no longer depends on morphnet: the port's verdict is frozen in a committed
+corpus that every test run replays — see [Equivalence](equivalence.md).
 
 ## Install
 

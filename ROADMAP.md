@@ -10,39 +10,14 @@ engine), `decisions/0003` (crate layout), `decisions/0004` (bug-for-bug parity).
 ## Definition of done
 
 A surface (and, for parse/write, each format) is done when its `R1` requirement
-in `specs/parity.md` holds against the committed corpus, with no unexplained
-differential-harness deltas.
+in `specs/parity.md` holds against the committed corpus.
 
 ## Testing plan — how equivalence is proven
 
-The governing principle: **the Python implementation is the oracle, its verdict
-is captured once into committed fixtures, and the Rust tests assert against those
-fixtures.** Core CI never runs Python, `maturin` or WASM; the live-Python jobs
-are separate and non-blocking.
-
-### T0. Oracle extraction (one-time per re-vendor)
-
-`tools/extract_oracle.py`, run with `uv` inside `vendor/morphnet`:
-
-1. **Collect inputs** from upstream (`specs/parity.md` R2.1):
-   - committed netlists `tests/netlists/{spectre,hspice,vams}/*`;
-   - expected-IR YAML `tests/netlists/*.yaml`;
-   - inline netlists in `tests/test_*.py`, extracted by **AST walk** (find string
-     constants passed to `parse_*`/`write_*`, or assigned and then used), keyed by
-     test name;
-   - `examples/*.py` builder scripts.
-2. **Run the oracle** (upstream Python) per case and record, as canonical output:
-   - preprocess result (cleaned text, directives, analog blocks);
-   - parsed IR as **deterministic protobuf bytes** (`to_proto_bytes`) and as
-     canonical JSON/YAML;
-   - writer output for every format from each IR;
-   - round-trip results (`write(parse(text))`, stability, `parse(write(ir))`);
-   - for malformed cases, the exception kind and position.
-3. **Emit** `tests/corpus/**` fixtures plus `tests/corpus/manifest.json` with
-   provenance: upstream commit SHA, source path, test name, and generator version.
-
-Re-run only on re-vendor or when extending the corpus; the freestanding script
-records the upstream commit it read so fixtures are auditable.
+The governing principle: **upstream morphnet's verdict was captured once into
+committed fixtures, and the Rust tests assert against those fixtures.** The
+fixtures are frozen; oxymorph no longer depends on morphnet (`decisions/0013`).
+Core CI never runs Python, `maturin` or WASM.
 
 ### T1. Golden-fixture tiers (required, offline)
 
@@ -63,38 +38,12 @@ fixtures:
 L0/L1 land first: they are pure, cheap and de-risk the schema and engine before
 any transformer exists.
 
-### T2. Differential harness (non-blocking)
-
-A CI job that builds the Rust side and runs the vendored Python live on the same
-inputs, diffing outputs directly (parity R3.2):
-
-- replays the whole corpus, so fixture drift is caught;
-- **generates** inputs the corpus lacks — a netlist generator plus mutation of
-  corpus inputs — and minimizes any divergence to a small repro;
-- reports deltas against the R4 allow-list; any new delta is a bug (ours, or a
-  new upstream issue to log).
-
-A minimizer output is the preferred form for a new corpus case or an R4 row.
-
-### T3. Upstream test replay (non-blocking, stretch)
-
-Run upstream's own `pytest` suite against `oxymorph-python` through a thin
-`morphnet`-shaped shim, turning upstream's assertions into an oracle we did not
-write (parity R3.4). Tally pass/xfail into the coverage ledger. Optional because
-it depends on upstream's private API shape and the not-API-compatible decision.
-
-### T4. Coverage ledger
-
-`tools/extract_oracle.py` also emits the R5 table in `specs/parity.md`, mapping
-every upstream test function to a corpus case and a Rust test, so uncovered
-behavior is visible rather than assumed absent.
-
 ### CI gating
 
 - **Required for merge:** `cargo fmt --check`, `clippy -D warnings`,
   `cargo test --workspace` (T1 tiers against committed fixtures), the crate
   boundary tests, and the per-format feature builds.
-- **Non-blocking:** T2 differential harness, T3 upstream replay, fuzzing.
+- **Non-blocking:** fuzzing.
 
 ## Phase 0 — Foundations
 
@@ -108,7 +57,8 @@ behavior is visible rather than assumed absent.
       only and mis-lex `spectre`; lark-rs **in-process** with per-format config
       matches Python 21/21. `decisions/0002` revised to lark-rs in-process and
       **decided**.
-- [x] `tools/extract_oracle.py` (T0) and the `tests/corpus/` fixtures (357 cases).
+- [x] Oracle extraction and the `tests/corpus/` fixtures (357 cases); the extractor
+      was removed once the corpus was frozen (`decisions/0013`).
 - [x] T1 harness for L2/L3 (parse/write) wired into `cargo test` (`tests/parity.rs`).
 - [x] Port the per-format preprocessing (`preprocess_*.py`: comment stripping,
       continuations, semicolon injection, vams directive/analog extraction).
@@ -120,7 +70,7 @@ behavior is visible rather than assumed absent.
 - [x] `spectre` parse end-to-end to IR.
 - [x] `vams` write (reproduces the README quickstart) and its round-trip
       (T1 L3/L4).
-- [x] Live binding check (`tools/generate_equivalence_docs.py`).
+- [x] Live binding check (its script was removed with `decisions/0013`).
 
 ## Phase 2 — SPICE family
 
@@ -153,8 +103,8 @@ unit effort):
 - [x] Hand-written idiomatic IR (`decisions/0006`); no prost migration needed.
 - [x] Protobuf interchange (`decisions/0010`), message-equal on the corpus.
 - [ ] Consider per-format crates (`decisions/0003` option 3) if needed.
-- [ ] Begin deliberate divergence: batch-fix logged upstream issues
-      (`specs/parity.md` R4) under a divergence ADR.
+- [ ] Deliberate divergence: fix logged upstream issues (`specs/parity.md` R4);
+      `decisions/0013` makes each a corpus change plus a `diverged` row.
 
 ## Open items
 

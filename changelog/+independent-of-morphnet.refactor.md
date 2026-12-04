@@ -1,0 +1,1 @@
+oxymorph no longer depends on morphnet (`decisions/0013`). The private `vendor/morphnet` submodule and the morphnet-only tools are gone, so `uv add git+https://github.com/gdsfactory/oxymorph` works without GitHub credentials. The committed corpus is now the frozen contract.

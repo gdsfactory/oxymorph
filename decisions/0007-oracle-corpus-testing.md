@@ -2,6 +2,7 @@
 
 - Status: implemented
 - Date: 2026-02-11
+- Superseded by: `0013-independent-of-morphnet.md` (re-extraction and live-oracle parts)
 - Related specs: `specs/parity.md`
 
 ## Context

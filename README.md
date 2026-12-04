@@ -4,15 +4,13 @@
 [![Tests](https://github.com/gdsfactory/oxymorph/actions/workflows/tests.yml/badge.svg)](https://github.com/gdsfactory/oxymorph/actions/workflows/tests.yml)
 [![Release](https://github.com/gdsfactory/oxymorph/actions/workflows/release.yml/badge.svg)](https://github.com/gdsfactory/oxymorph/actions/workflows/release.yml)
 
-A Rust port of [morphnet](https://github.com/das-dias/morphnet): bidirectional
-SPICE-family and Verilog-AMS netlist parsing through a shared intermediate
-representation.
+Bidirectional SPICE-family and Verilog-AMS netlist parsing through a shared
+intermediate representation.
 
-oxymorph is **provably equivalent** to upstream morphnet: upstream Python is the
-oracle, its verdict is captured into a committed corpus, and the parity test
-replays that corpus offline. It parses and writes all six formats identically to
-upstream across the corpus (357 parse cases, 2142 writer outputs) — see the
-generated [Equivalence](https://gdsfactory.github.io/oxymorph/equivalence/) page.
+oxymorph began as a Rust port of [morphnet](https://github.com/das-dias/morphnet) and no longer depends on it. The
+port's verdict is frozen in a committed corpus (357 parse cases, 2142 writer
+outputs) that the parity test replays offline — see the
+[Equivalence](https://gdsfactory.github.io/oxymorph/equivalence/) page.
 
 ## Formats
 
@@ -104,7 +102,6 @@ crates/oxymorph-python    # PyO3 module `oxymorph`
 crates/oxymorph-wasm      # wasm-bindgen module
 docs/                     # zensical site
 tests/corpus/             # committed oracle corpus
-vendor/morphnet           # upstream (read-only submodule)
 ```
 
 This project is decision-driven and spec-driven: see [`decisions/`](decisions/)

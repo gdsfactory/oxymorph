@@ -3,7 +3,7 @@
 - Status: implemented
 - Date: 2026-02-10
 - Supersedes: -
-- Superseded by: -
+- Superseded by: `0013-independent-of-morphnet.md`
 - Related decisions: `0001-rust-port-of-morphnet.md`
 - Related specs: `specs/parity.md`
 
