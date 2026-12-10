@@ -2,7 +2,7 @@
 
 <!-- towncrier release notes start -->
 
-## oxymorph 0.1.0 (2026-11-28)
+## oxymorph 0.0.0 (2026-12-10)
 
 ### Features
 
@@ -14,6 +14,10 @@
 - SystemVerilog parsing with bit-level HDL nets, and `.gsch` schematics.
 - Untrusted netlists are bounded: one expansion budget per HDL parse, capped port widths in the writers, one expression depth bound (`MAX_EXPRESSION_DEPTH`) that every format reads back, and duplicate header ports rejected.
 - abi3 wheels for CPython 3.9+ on Linux (glibc and musl, x86_64 and arm64), macOS (Intel and Apple Silicon) and Windows (x64 and arm64), each tested on its own machine before the tag-gated PyPI release, plus a tested sdist.
+
+### Refactoring
+
+- oxymorph no longer depends on morphnet (`decisions/0013`). The private `vendor/morphnet` submodule and the morphnet-only tools are gone, so `uv add git+https://github.com/gdsfactory/oxymorph` works without GitHub credentials. The committed corpus is now the frozen contract.
 
 ### Documentation
 

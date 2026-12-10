@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "oxymorph"
-version = "0.1.0"
+version = "0.0.0"
 description = "SPICE-family / Verilog-AMS netlist parser (Rust, Python bindings)"
 requires-python = ">=3.9"
 license = "Apache-2.0"
