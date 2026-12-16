@@ -2,6 +2,15 @@
 
 <!-- towncrier release notes start -->
 
+## oxymorph 0.1.1 (2026-12-15)
+
+### Bug Fixes
+
+- `write_vams` writes a `.model`'s parameters into its `paramset`; `parse_vams` reads them back. SPICE `.model` and Spectre `model` cards parse as external modules of kind `MODEL`.
+  SPICE, HSPICE and Xyce accept `.MODEL name TYPE ( p=v ... )`: the outer parentheses are blanked before parsing.
+  Every writer, SystemVerilog included, prints numbers at full round-trip precision (`224.9559`, not `224.956`), and an integral value of 9e15 or more no longer saturates (`1e20`, not `9223372036854775807`). ([#10](https://github.com/gdsfactory/oxymorph/issues/10))
+
+
 ## oxymorph 0.0.0 (2026-12-10)
 
 ### Features
